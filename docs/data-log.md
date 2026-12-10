@@ -8,7 +8,7 @@ from `build_log.json`, written by `scripts/build_parquet.py`.
 
 | Dataset | Where to get it | Status (checked 2026-11-24) |
 |---------|-----------------|-----------------------------|
-| CIC-IDS2017 (MachineLearningCVE, 8 CSVs) | unb.ca/cic/datasets/ids-2017.html (form), or a Kaggle mirror | UNB site not reachable from our cloud container; check from a browser. Expected total: **2,830,743 rows** |
+| CIC-IDS2017 (MachineLearningCVE, 8 CSVs) | `MachineLearningCSV.zip` from unb.ca/cic/datasets/ids-2017.html ("Download this dataset" link at the bottom of the page, then a short form) | ✅ Downloaded from UNB and built (2026-12-10) |
 | CSE-CIC-IDS2018 (10 CSVs, ~6.9 GB) | `s3://cse-cic-ids2018/Processed Traffic Data for ML Algorithms/` (public; also over HTTPS at cse-cic-ids2018.s3.ca-central-1.amazonaws.com), or a Kaggle mirror | ✅ Reachable. File list and sizes below. One day built and checked |
 | Corrected CIC-IDS2017 / CSE-CIC-IDS2018 (DistriNet, KU Leuven) | intrusion-detection.distrinet-research.be (documentation, e.g. `/CNS2022/CSECICIDS2018.html`); downloads.distrinet-research.be/WTMC2021 (2017); Kaggle mirrors by `dhoogla`: "Distrinet-CIC-IDS2017" and "UNSW-Distrinet-CSE-CIC-IDS2018" | ✅ Still published (documentation page live, Kaggle mirrors exist). Per DistriNet, only `Friday-02-03-2018.csv` changed in the 2018 fix. Not yet downloaded |
 | LUFlow | github.com/ruzzzzz/LUFlow, or a Kaggle mirror | Not checked yet (GitHub blocked from our container) |
@@ -55,11 +55,30 @@ Observations worth remembering:
 - `protocol` takes values 0, 6 (TCP) and 17 (UDP). It is kept as metadata only,
   because CIC-IDS2017's MachineLearningCVE files have no protocol column.
 
+### CIC-IDS2017 · full build (2026-12-10, official UNB files)
+
+| Step | Ours | Chua & Salam's notebook |
+|------|-----:|------------------------:|
+| Raw rows (8 files) | 2,830,743 | 2,830,743 |
+| Rows with NaN or ±inf removed | 2,867 | — |
+| After removing NaN/inf | 2,827,876 | 2,827,876 |
+| After removing exact duplicates | 2,520,798 | 2,520,798 |
+
+Per-family counts after duplicate removal also match theirs exactly:
+benign 2,095,057; dos_hulk 172,846; ddos_loit_2017 128,014; portscan 90,694;
+dos_goldeneye 10,286; ftp_bruteforce 5,931; dos_slowloris 5,385;
+dos_slowhttptest 5,228; ssh_bruteforce 3,219; bot 1,948; web_bruteforce 1,470;
+web_xss 652; infiltration 36; web_sqli 21; heartbleed 11.
+
+Note: the raw web-attack labels contain a garbled character
+(`Web Attack ï¿½ Brute Force`). This is in the original files; the family
+mapping ignores it.
+
 ### Full builds (fill in during Week 1)
 
 | Dataset | Files | Rows written | After dedup | Matches expected? | Built by / date |
 |---------|------:|-------------:|------------:|-------------------|-----------------|
-| CIC-IDS2017 | 8 | | | expected 2,830,743 raw | |
+| CIC-IDS2017 | 8 | 2,827,876 | 2,520,798 | ✅ exact match (see below) | Mac, 2026-12-10 |
 | CSE-CIC-IDS2018 | 10 | | | | |
 | LUFlow 2020-07 / 2021-01 | | | | | |
 | Corrected CIC-IDS2017 | | | | | |

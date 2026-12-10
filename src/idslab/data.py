@@ -94,7 +94,13 @@ def build_parquet(raw_dir, out_dir, dataset, chunksize=1_000_000):
     log = json.loads(log_path.read_text()) if log_path.exists() else {"dataset": dataset, "files": {}}
     if log["dataset"] != dataset:
         raise ValueError(f"{out_dir} already holds {log['dataset']} data")
-    for path in sorted(raw_dir.glob("*.csv")):
+    csv_files = sorted(p for p in raw_dir.iterdir() if p.suffix.lower() == ".csv")
+    if not csv_files:
+        found = sorted(p.name + ("/" if p.is_dir() else "") for p in raw_dir.iterdir())[:20]
+        raise FileNotFoundError(
+            f"no .csv files directly inside {raw_dir}. It contains: {found}. "
+            "If the CSVs are in a subfolder, pass that subfolder instead.")
+    for path in csv_files:
         totals = {"rows_raw": 0, "header_rows_dropped": 0,
                   "nan_inf_rows_dropped": 0, "rows_written": 0}
         labels = {}

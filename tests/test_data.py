@@ -77,3 +77,11 @@ def test_build_one_file_at_a_time_keeps_earlier_log_entries(tmp_path):
         raw_2018_frame().to_csv(raw / name, index=False)
         log = build_parquet(raw, tmp_path / "pq", "cse2018")
     assert sorted(log["files"]) == ["a.csv", "b.csv"]
+
+
+def test_build_fails_clearly_when_csvs_are_in_a_subfolder(tmp_path):
+    import pytest
+    (tmp_path / "raw" / "MachineLearningCVE").mkdir(parents=True)
+    raw_2018_frame().to_csv(tmp_path / "raw" / "MachineLearningCVE" / "a.csv", index=False)
+    with pytest.raises(FileNotFoundError, match="MachineLearningCVE/"):
+        build_parquet(tmp_path / "raw", tmp_path / "pq", "cse2018")
