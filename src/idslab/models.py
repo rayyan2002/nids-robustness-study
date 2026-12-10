@@ -69,11 +69,13 @@ def make_pipeline(model, seed, scaler="standard", log1p=False, params=None):
     data only."""
     steps = []
     if log1p:
-        steps.append(("log1p", FunctionTransformer(signed_log1p)))
+        steps.append(("log1p", FunctionTransformer(signed_log1p, feature_names_out="one-to-one")))
     if SCALERS[scaler] is not None:
         steps.append(("scaler", SCALERS[scaler]()))
     steps.append(("model", make_model(model, seed, params)))
-    return Pipeline(steps)
+    # Keep DataFrames (and so column names) between steps, so models such as
+    # LightGBM see the same named columns when fitting and predicting.
+    return Pipeline(steps).set_output(transform="pandas")
 
 
 def malicious_scores(pipeline, X):

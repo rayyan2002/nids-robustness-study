@@ -30,3 +30,21 @@ def test_model_params_override_defaults():
     from idslab.models import make_model
     rf = make_model("rf_baseline", seed=3, params={"n_estimators": 10})
     assert rf.n_estimators == 10 and rf.max_depth == 20 and rf.random_state == 3
+
+
+def test_pipeline_keeps_feature_names_for_every_preprocessing_option():
+    import warnings
+    from idslab.columns import CANONICAL_FEATURES
+    from idslab.data import make_synthetic
+    from idslab.models import make_pipeline
+    df = make_synthetic(400)
+    X, y = df[CANONICAL_FEATURES], df["label_binary"]
+    for log1p in (False, True):
+        for scaler in ("none", "standard"):
+            pipe = make_pipeline("lightgbm", 0, scaler=scaler, log1p=log1p,
+                                 params={"n_estimators": 5})
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", UserWarning)
+                pipe.fit(X, y)
+                pipe.predict(X)
+                pipe.predict_proba(X)
