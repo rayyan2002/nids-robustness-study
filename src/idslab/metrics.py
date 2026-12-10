@@ -27,7 +27,8 @@ def compute_metrics(y_true, y_pred, scores=None, families=None):
     tpr = tp / (tp + fn) if tp + fn else float("nan")
     fpr = fp / (fp + tn) if fp + tn else float("nan")
     prec, rec, f1, _ = skm.precision_recall_fscore_support(
-        y_true, y_pred, labels=[0, 1], zero_division=0)
+        y_true, y_pred, labels=[0, 1], average=None, zero_division=0
+    )
 
     out = {
         # rows = true label (benign, malicious), columns = predicted label
@@ -36,8 +37,11 @@ def compute_metrics(y_true, y_pred, scores=None, families=None):
         "accuracy": float(skm.accuracy_score(y_true, y_pred)),
         "balanced_accuracy": float(skm.balanced_accuracy_score(y_true, y_pred)),
         "mcc": float(skm.matthews_corrcoef(y_true, y_pred)),
-        "precision_benign": float(prec[0]), "recall_benign": float(rec[0]), "f1_benign": float(f1[0]),
-        "precision_malicious": float(prec[1]), "recall_malicious": float(rec[1]),
+        "precision_benign": float(prec[0]),
+        "recall_benign": float(rec[0]),
+        "f1_benign": float(f1[0]),
+        "precision_malicious": float(prec[1]),
+        "recall_malicious": float(rec[1]),
         "f1_malicious": float(f1[1]),
         "f1_macro": float(np.mean(f1)),
         "fpr": float(fpr),
@@ -53,14 +57,17 @@ def compute_metrics(y_true, y_pred, scores=None, families=None):
         families = np.asarray(families)
         out["recall_by_family"] = {
             str(fam): float(np.mean(y_pred[families == fam] == 1))
-            for fam in np.unique(families) if fam != "benign"
+            for fam in np.unique(families)
+            if fam != "benign"
         }
     return out
 
 
 def mean_ci(values, confidence=0.95):
     """Mean and half-width of a t-distribution confidence interval over seeds."""
-    values = np.asarray([v for v in values if v is not None and not np.isnan(v)], dtype=float)
+    values = np.asarray(
+        [v for v in values if v is not None and not np.isnan(v)], dtype=float
+    )
     if len(values) == 0:
         return float("nan"), float("nan")
     if len(values) == 1:
