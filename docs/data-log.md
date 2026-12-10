@@ -9,7 +9,7 @@ from `build_log.json`, written by `scripts/build_parquet.py`.
 | Dataset | Where to get it | Status (checked 2026-11-24) |
 |---------|-----------------|-----------------------------|
 | CIC-IDS2017 (MachineLearningCVE, 8 CSVs) | `MachineLearningCSV.zip` from unb.ca/cic/datasets/ids-2017.html ("Download this dataset" link at the bottom of the page, then a short form) | ✅ Downloaded from UNB and built (2026-12-10) |
-| CSE-CIC-IDS2018 (10 CSVs, ~6.9 GB) | `s3://cse-cic-ids2018/Processed Traffic Data for ML Algorithms/` (public; also over HTTPS at cse-cic-ids2018.s3.ca-central-1.amazonaws.com), or a Kaggle mirror | ✅ Reachable. File list and sizes below. One day built and checked |
+| CSE-CIC-IDS2018 (10 CSVs, ~6.9 GB) | `s3://cse-cic-ids2018/Processed Traffic Data for ML Algorithms/` (public; also over HTTPS at cse-cic-ids2018.s3.ca-central-1.amazonaws.com) | ✅ Downloaded from AWS on Kaggle and built (2026-12-10) |
 | Corrected CIC-IDS2017 / CSE-CIC-IDS2018 (DistriNet, KU Leuven) | intrusion-detection.distrinet-research.be (documentation, e.g. `/CNS2022/CSECICIDS2018.html`); downloads.distrinet-research.be/WTMC2021 (2017); Kaggle mirrors by `dhoogla`: "Distrinet-CIC-IDS2017" and "UNSW-Distrinet-CSE-CIC-IDS2018" | ✅ Still published (documentation page live, Kaggle mirrors exist). Per DistriNet, only `Friday-02-03-2018.csv` changed in the 2018 fix. Not yet downloaded |
 | LUFlow | github.com/ruzzzzz/LUFlow, or a Kaggle mirror | Not checked yet (GitHub blocked from our container) |
 | NetFlow v3 (NF-CSE-CIC-IDS2018-v3, NF-UNSW-NB15-v3, NF-ToN-IoT-v3) | staff.itee.uq.edu.au/marius/NIDS_datasets/ | Not reachable from our container; check from a browser |
@@ -74,12 +74,47 @@ Note: the raw web-attack labels contain a garbled character
 (`Web Attack ï¿½ Brute Force`). This is in the original files; the family
 mapping ignores it.
 
-### Full builds (fill in during Week 1)
+### CSE-CIC-IDS2018 · full build (2026-12-10, official AWS files, built on Kaggle)
+
+| Step | Rows |
+|------|-----:|
+| Lines in the 10 CSVs (excluding each file's first header) | 16,233,002 |
+| Repeated header rows removed (Fri-16: 1, Wed-28: 33, Thu-01: 25) | 59 |
+| Data rows | **16,232,943** (the published total) |
+| Rows with NaN or ±inf removed | 95,760 |
+| Written to Parquet | 16,137,183 |
+
+Labels after removing NaN/inf rows. Attack counts equal the published totals
+except where NaN/inf rows were dropped (FTP-BruteForce lost 6, Infilteration
+1,295):
+
+| Label | Rows |
+|-------|-----:|
+| Benign | 13,390,249 |
+| DDOS attack-HOIC | 686,012 |
+| DDoS attacks-LOIC-HTTP | 576,191 |
+| DoS attacks-Hulk | 461,912 |
+| Bot | 286,191 |
+| FTP-BruteForce | 193,354 |
+| SSH-Bruteforce | 187,589 |
+| Infilteration | 160,639 |
+| DoS attacks-SlowHTTPTest | 139,890 |
+| DoS attacks-GoldenEye | 41,508 |
+| DoS attacks-Slowloris | 10,990 |
+| DDOS attack-LOIC-UDP | 1,730 |
+| Brute Force -Web | 611 |
+| Brute Force -XSS | 230 |
+| SQL Injection | 87 |
+
+Per-file `rows_raw - header_rows_dropped - nan_inf_rows_dropped =
+rows_written` and per-file label sums were checked to add up.
+
+### Build summary
 
 | Dataset | Files | Rows written | After dedup | Matches expected? | Built by / date |
 |---------|------:|-------------:|------------:|-------------------|-----------------|
 | CIC-IDS2017 | 8 | 2,827,876 | 2,520,798 | ✅ exact match (see below) | Mac, 2026-12-10 |
-| CSE-CIC-IDS2018 | 10 | | | | |
+| CSE-CIC-IDS2018 | 10 | 16,137,183 | (at load time) | ✅ 16,232,943 data rows, the published total | Kaggle, 2026-12-10 |
 | LUFlow 2020-07 / 2021-01 | | | | | |
 | Corrected CIC-IDS2017 | | | | | |
 | Corrected CSE-CIC-IDS2018 | | | | | |
